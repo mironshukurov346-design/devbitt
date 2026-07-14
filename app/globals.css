@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff;
+  --foreground: #1e1b4b;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+}
+
+/*
+  Nunito is loaded from Google Fonts as a plain <link>, added per-page below.
+  We also fall back to a rounded system stack so the UI still looks right
+  even before/if the webfont fails to load (e.g. offline).
+*/
+.font-nunito {
+  font-family: "Nunito", ui-rounded, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #e5e7eb;
+  border-radius: 999px;
+}
