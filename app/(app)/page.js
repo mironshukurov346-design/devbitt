@@ -3,11 +3,17 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { Lock, Terminal, Server } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import RightPanel from "@/components/RightPanel";
 import UnitBanner from "@/components/UnitBanner";
 import PathNode from "@/components/PathNode";
 import { useApp } from "@/lib/store";
+
+const TRACKS = [
+  { id: "frontend", label: "Frontend", icon: Terminal, available: true },
+  { id: "backend", label: "Backend", icon: Server, available: false },
+];
 
 function PathSkeleton() {
   return (
@@ -20,11 +26,55 @@ function PathSkeleton() {
   );
 }
 
+function TrackSwitcher({ active, onChange }) {
+  return (
+    <div className="w-full mb-7 flex items-center gap-1 p-1 rounded-xl bg-gray-100 dark:bg-white/[0.04] border border-gray-200/70 dark:border-white/[0.06]">
+      {TRACKS.map((track) => {
+        const isActive = active === track.id;
+        const Icon = track.icon;
+        return (
+          <button
+            key={track.id}
+            onClick={() => track.available && onChange(track.id)}
+            disabled={!track.available}
+            className={`relative flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[13px] font-bold tracking-wide transition-colors ${
+              isActive
+                ? "text-[#1E1B4B] dark:text-white"
+                : track.available
+                ? "text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+                : "text-gray-300 dark:text-gray-600 cursor-not-allowed"
+            }`}
+          >
+            {isActive && (
+              <motion.div
+                layoutId="track-pill"
+                transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                className="absolute inset-0 rounded-lg bg-white dark:bg-white/[0.08] shadow-sm"
+              />
+            )}
+            <span className="relative flex items-center gap-2">
+              <Icon size={15} />
+              {track.label}
+              {!track.available && (
+                <span className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-gray-300 dark:text-gray-600 bg-gray-50 dark:bg-white/5 px-1.5 py-0.5 rounded">
+                  <Lock size={9} />
+                  Tez orada
+                </span>
+              )}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function LearnPage() {
   const router = useRouter();
   const { completedSet, hydrated } = useApp();
   const [course, setCourse] = useState(null);
   const [openUnit, setOpenUnit] = useState(null);
+  const [track, setTrack] = useState("frontend");
 
   useEffect(() => {
     let cancelled = false;
@@ -84,6 +134,8 @@ export default function LearnPage() {
       <div className="flex">
         <div className="flex-1 min-w-0 flex justify-center px-6 py-10">
           <div className="flex flex-col items-center w-full max-w-md">
+            <TrackSwitcher active={track} onChange={setTrack} />
+
             <div className="w-full mb-8">
               <h1 className="text-2xl font-extrabold text-[#1E1B4B] dark:text-white">{course.title}</h1>
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{course.description}</p>

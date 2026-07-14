@@ -1,5 +1,5 @@
 // Learn bo'limi uchun kurs ma'lumotlari.
-// Hozircha bitta kurs: "Kompyuter asoslari" — HTML va CSS bo'limlari.
+// Hozircha bitta kurs: "Kompyuter asoslari" — HTML, CSS, JavaScript va TypeScript bo'limlari.
 
 export const COURSE = {
   id: "kompyuter-asoslari",
@@ -413,6 +413,26 @@ export const COURSE = {
           ],
         },
       ],
+    },
+    {
+      id: "javascript",
+      title: "JavaScript asoslari",
+      subtitle: "Sahifangizga harakat va mantiq qo'shishni o'rganing",
+      color: "#F0B429",
+      colorDark: "#B45309",
+      icon: "code",
+      comingSoon: true,
+      lessons: [],
+    },
+    {
+      id: "typescript",
+      title: "TypeScript asoslari",
+      subtitle: "JavaScript'ga turlar (types) qo'shib xavfsizroq yozishni o'rganing",
+      color: "#3178C6",
+      colorDark: "#1E4E8C",
+      icon: "code",
+      comingSoon: true,
+      lessons: [],
     },
   ],
 };

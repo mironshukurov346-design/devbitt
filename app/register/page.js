@@ -44,12 +44,13 @@ export default function RegisterPage() {
         className="w-full max-w-sm"
       >
         <Link href="/" className="flex items-center gap-2.5 justify-center mb-8 group">
-          <div
-            className="w-10 h-10 rounded-full flex items-center justify-center transition-transform group-hover:rotate-12"
-            style={{ background: "linear-gradient(135deg, #58CC02, #3F9302)" }}
-          >
-            <Zap size={20} className="text-white" fill="white" />
-          </div>
+         <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0">
+          <img
+            src="/devbit-logo-1.png"
+            alt="DevBit"
+            className="w-full h-full object-cover"
+          />
+        </div>
           <span className="text-xl font-extrabold text-[#1E1B4B] dark:text-white">DevBit</span>
         </Link>
 
