@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, X, Check, ChevronRight, Gem } from "lucide-react";
+import { Heart, X, Check, ChevronRight, Gem, Sparkles, Loader2 } from "lucide-react";
 import { findLessonById } from "@/data/lessons";
 import { useApp } from "@/lib/store";
 import CodeBlock from "@/components/CodeBlock";
@@ -44,6 +44,10 @@ export default function LessonPage({ params }) {
   const [correctCount, setCorrectCount] = useState(0);
   const [done, setDone] = useState(false);
 
+  const [aiExplanation, setAiExplanation] = useState(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState(null);
+
   if (!found) {
     return (
       <div className="max-w-md mx-auto px-6 pt-24 text-center">
@@ -68,9 +72,36 @@ export default function LessonPage({ params }) {
     else loseHeart();
   }
 
+  async function explainWithAI() {
+    setAiLoading(true);
+    setAiError(null);
+    try {
+      const res = await fetch("/api/explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: question.prompt,
+          code: question.code,
+          wrongAnswer: question.options[selected],
+          correctAnswer: question.options[question.answer],
+        }),
+      });
+      if (!res.ok) throw new Error("request_failed");
+      const data = await res.json();
+      if (!data.explanation) throw new Error("empty");
+      setAiExplanation(data.explanation);
+    } catch {
+      setAiError("Tushuntirishni olib bo'lmadi, birozdan keyin qayta urinib ko'ring.");
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
   function next() {
     setSelected(null);
     setFeedback(null);
+    setAiExplanation(null);
+    setAiError(null);
     if (isLast) {
       completeLesson({ lessonId: lesson.id, correctCount, total: lesson.questions.length });
       setDone(true);
@@ -214,7 +245,7 @@ export default function LessonPage({ params }) {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`flex flex-col gap-1 mb-5 px-4 py-3 rounded-xl text-sm font-semibold ${
+              className={`flex flex-col gap-1 mb-3 px-4 py-3 rounded-xl text-sm font-semibold ${
                 feedback === "correct" ? "bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400" : "bg-red-50 dark:bg-red-500/10 text-red-500"
               }`}
             >
@@ -224,6 +255,43 @@ export default function LessonPage({ params }) {
               </div>
               {question.explain && <p className="text-xs font-normal opacity-90 leading-snug">{question.explain}</p>}
             </motion.div>
+          )}
+
+          {feedback === "wrong" && !aiExplanation && (
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              onClick={explainWithAI}
+              disabled={aiLoading}
+              className="w-full flex items-center justify-center gap-1.5 text-xs font-bold text-violet-600 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/20 py-2.5 rounded-xl mb-5 disabled:opacity-60"
+            >
+              {aiLoading ? (
+                <>
+                  <Loader2 size={13} className="animate-spin" />
+                  Tushuntirilmoqda...
+                </>
+              ) : (
+                <>
+                  <Sparkles size={13} />
+                  AI'dan tushuntirish so'rash
+                </>
+              )}
+            </motion.button>
+          )}
+
+          {aiExplanation && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-start gap-2.5 mb-5 px-4 py-3 rounded-xl bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/20"
+            >
+              <Sparkles size={14} className="text-violet-500 shrink-0 mt-0.5" />
+              <p className="text-xs text-violet-700 dark:text-violet-200 leading-snug">{aiExplanation}</p>
+            </motion.div>
+          )}
+
+          {aiError && (
+            <p className="text-xs text-red-500 mb-5 text-center">{aiError}</p>
           )}
 
           {!feedback ? (
