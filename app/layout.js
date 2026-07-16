@@ -3,7 +3,7 @@ import { AppProvider } from "@/lib/store";
 
 export const metadata = {
   title: "DevBit — Dasturlashni o'ynab o'rganing",
-  description: "HTML va CSS asoslarini Duolingo uslubida o'rganing.",
+  description: "Dasturlash asoslarini Duolingo uslubida o'rganing.",
 };
 
 export default function RootLayout({ children }) {
