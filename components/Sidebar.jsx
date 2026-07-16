@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import {
   Zap,
   Home,
+  Route,
   BookMarked,
   User,
   LogIn,
@@ -18,6 +19,7 @@ import { useApp } from "@/lib/store";
 
 const NAV_ITEMS = [
   { href: "/", label: "O'rganish", icon: Home, from: "#58CC02", to: "#3F9302" },
+  { href: "/plan", label: "Roadmap", icon: Route, from: "#FF9600", to: "#E07A00" },
   {
     href: "/terms",
     label: "Atamalar",
@@ -41,12 +43,9 @@ const NAV_ITEMS = [
   },
 ];
 
-export default function Sidebar() {
-  const pathname = usePathname();
-  const { user, logout } = useApp();
-
+function DesktopSidebar({ pathname, user, logout }) {
   return (
-    <div className="w-64 shrink-0 border-r border-gray-200 dark:border-[#262A4D] bg-white dark:bg-[#12142A] min-h-screen px-4 py-6 flex flex-col sticky top-0 h-screen transition-colors">
+    <div className="hidden lg:flex w-64 shrink-0 border-r border-gray-200 dark:border-[#262A4D] bg-white dark:bg-[#12142A] min-h-screen px-4 py-6 flex-col sticky top-0 h-screen transition-colors">
       <Link href="/" className="flex items-center gap-2.5 px-2 mb-8 group">
         <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0">
           <img
@@ -75,7 +74,7 @@ export default function Sidebar() {
             >
               {active && (
                 <motion.div
-                  layoutId="nav-active-pill"
+                  layoutId="nav-active-pill-desktop"
                   className="absolute inset-0 bg-gray-50 dark:bg-white/10 rounded-xl"
                   transition={{ type: "spring", stiffness: 400, damping: 32 }}
                 />
@@ -155,5 +154,61 @@ export default function Sidebar() {
         </div>
       </div>
     </div>
+  );
+}
+
+function MobileBottomNav({ pathname }) {
+  return (
+    <nav
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-[#12142A]/95 backdrop-blur border-t border-gray-200 dark:border-[#262A4D] flex items-stretch justify-around"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      {NAV_ITEMS.map((item) => {
+        const active = pathname === item.href;
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="relative flex-1 flex flex-col items-center justify-center gap-0.5 py-2"
+          >
+            {active && (
+              <motion.div
+                layoutId="nav-active-pill-mobile"
+                className="absolute top-1 w-9 h-9 rounded-xl"
+                style={{ background: `linear-gradient(135deg, ${item.from}, ${item.to})` }}
+                transition={{ type: "spring", stiffness: 400, damping: 32 }}
+              />
+            )}
+            <div className="relative w-9 h-9 flex items-center justify-center">
+              <Icon
+                size={18}
+                className={active ? "text-white" : "text-gray-400 dark:text-gray-500"}
+                strokeWidth={2.25}
+              />
+            </div>
+            <span
+              className={`text-[10px] font-bold leading-none ${
+                active ? "text-[#1E1B4B] dark:text-white" : "text-gray-400 dark:text-gray-500"
+              }`}
+            >
+              {item.label}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export default function Sidebar() {
+  const pathname = usePathname();
+  const { user, logout } = useApp();
+
+  return (
+    <>
+      <DesktopSidebar pathname={pathname} user={user} logout={logout} />
+      <MobileBottomNav pathname={pathname} />
+    </>
   );
 }
