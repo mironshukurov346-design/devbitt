@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import {
   Zap,
   Home,
+  BookOpen,
   Route,
   BookMarked,
   User,
@@ -19,6 +20,7 @@ import { useApp } from "@/lib/store";
 
 const NAV_ITEMS = [
   { href: "/", label: "O'rganish", icon: Home, from: "#58CC02", to: "#3F9302" },
+  { href: "/courses", label: "Kurslarim", icon: BookOpen, from: "#F97316", to: "#C2410C" },
   { href: "/plan", label: "Roadmap", icon: Route, from: "#FF9600", to: "#E07A00" },
   {
     href: "/terms",
@@ -49,7 +51,7 @@ function DesktopSidebar({ pathname, user, logout }) {
       <Link href="/" className="flex items-center gap-2.5 px-2 mb-8 group">
         <div className="w-9 h-9 rounded-xl overflow-hidden shrink-0">
           <img
-            src="/devbit-logo-1.png"
+            src="/logo.png"
             alt="DevBit"
             className="w-full h-full object-cover"
           />

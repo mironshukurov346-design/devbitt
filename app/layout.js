@@ -4,6 +4,9 @@ import { AppProvider } from "@/lib/store";
 export const metadata = {
   title: "DevBit — Dasturlashni o'ynab o'rganing",
   description: "Dasturlash asoslarini Duolingo uslubida o'rganing.",
+   icons: {
+    icon: "/logo.png", // public/logo.png bo'lsa shu yo'l
+  },
 };
 
 export default function RootLayout({ children }) {
